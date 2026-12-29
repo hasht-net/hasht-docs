@@ -1,0 +1,22 @@
+---
+// Text links, as in hasht.net's nav, instead of icons.
+const links = [{ label: 'hasht.net', href: 'https://hasht.net' }];
+---
+
+{links.map(({ label, href }) => <a {href} class="nav-link">{label}</a>)}
+
+<style>
+  .nav-link {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.92rem;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    transition: color 0.15s, background 0.15s;
+  }
+  .nav-link:hover {
+    color: var(--text-bright);
+    background: var(--bg-hover);
+  }
+</style>

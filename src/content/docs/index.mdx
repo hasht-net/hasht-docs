@@ -1,0 +1,32 @@
+---
+title: Build bots for hasht
+description: Bots are accounts your programs run. Use the HTTP API and the realtime gateway to read and send messages, react, and answer buttons and selects.
+template: splash
+hero:
+  title: Build <span class="accent">bots</span> for hasht
+  tagline: Bots are accounts your programs run. They read and send messages, react, and put buttons and selects under their posts, with the permissions their roles give them.
+  actions:
+    - text: Get started
+      link: /guides/getting-started/
+      icon: right-arrow
+    - text: API reference
+      link: /reference/
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+<CardGrid>
+  <Card title="HTTP API" icon="seti:json">
+    Send, edit and delete messages, reply in threads and Forum posts, upload files and react. [Make requests](/guides/http-api/)
+  </Card>
+  <Card title="Gateway" icon="rocket">
+    A WebSocket of live events: new messages, edits, reactions, members and clicks on your components. [Connect](/guides/gateway/)
+  </Card>
+  <Card title="Interactive messages" icon="puzzle">
+    Put buttons and selects under a message and answer the people who use them. [Add components](/guides/components/)
+  </Card>
+  <Card title="Generated reference" icon="open-book">
+    Every route and frame, generated from the server's own code, so it can't drift from what's deployed. [Browse](/reference/)
+  </Card>
+</CardGrid>

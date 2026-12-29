@@ -1,0 +1,127 @@
+---
+// Renders the gateway's frames from the OpenAPI document: `GatewayEvent`
+// (what the server sends) or `GatewayCommand` (what a bot sends). Each is a
+// `oneOf` of objects told apart by a pinned `type`.
+import { loadSpec } from '../spec';
+
+interface Props {
+  schema: 'GatewayEvent' | 'GatewayCommand';
+}
+
+const { schema } = Astro.props;
+const spec = await loadSpec();
+const schemas = spec.components.schemas;
+
+const resolve = (node: any): any => {
+  if (node?.$ref) return resolve(schemas[node.$ref.split('/').pop()]);
+  return node ?? {};
+};
+const refName = (node: any): string | undefined => node?.$ref?.split('/').pop();
+
+// Merges an object schema with everything in its `allOf`.
+function flatten(node: any) {
+  const out = { description: undefined as string | undefined, properties: {} as Record<string, any>, required: new Set<string>() };
+  const visit = (n: any) => {
+    const ref = refName(n);
+    const s = resolve(n);
+    if (s.description && !out.description) out.description = s.description;
+    for (const part of s.allOf ?? []) visit(part);
+    Object.assign(out.properties, s.properties ?? {});
+    for (const r of s.required ?? []) out.required.add(r);
+    if (ref && !out.description) out.description = resolve(n).description;
+  };
+  visit(node);
+  return out;
+}
+
+// A short type label: `string`, `Message`, `array of Member`, `string | null`.
+function typeLabel(node: any): string {
+  const ref = refName(node);
+  if (ref) return ref;
+  const variants = node.oneOf ?? node.anyOf;
+  if (variants) return variants.map(typeLabel).join(' | ');
+  const types = Array.isArray(node.type) ? node.type : node.type ? [node.type] : [];
+  return types
+    .map((t: string) => {
+      if (t === 'array') return `array of ${node.items ? typeLabel(node.items) : 'any'}`;
+      if (t === 'string' && node.format && node.format !== 'binary') return `string (${node.format})`;
+      return t;
+    })
+    .join(' | ') || 'any';
+}
+
+// Field descriptions sometimes sit beside a `$ref` in a `oneOf`.
+const fieldDescription = (node: any): string | undefined =>
+  node.description ?? (node.oneOf ?? []).find((v: any) => v.description)?.description;
+
+// Inline code and line breaks are all the Markdown these descriptions use.
+const md = (text = '') =>
+  text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\s*\n\s*/g, ' ');
+
+const frames = schemas[schema].oneOf.map((variant: any) => {
+  const { description, properties, required } = flatten(variant);
+  const type = properties.type?.enum?.[0] ?? '?';
+  const fields = Object.entries(properties)
+    .filter(([name]) => name !== 'type')
+    .map(([name, node]) => ({ name, type: typeLabel(node), required: required.has(name), description: fieldDescription(node) }));
+  return { type, description, fields };
+});
+---
+
+<p>{frames.length} frames.</p>
+
+{
+  frames.map((frame: any) => (
+    <section class="frame">
+      <h3 id={frame.type} class="frame-type">{frame.type}</h3>
+      {frame.description && <p set:html={md(frame.description)} />}
+      {frame.fields.length > 0 ? (
+        <table>
+          <thead>
+            <tr>
+              <th>Field</th>
+              <th>Type</th>
+              <th>Description</th>
+            </tr>
+          </thead>
+          <tbody>
+            {frame.fields.map((field: any) => (
+              <tr>
+                <td>
+                  <code>{field.name}</code>
+                  {!field.required && <span class="optional"> optional</span>}
+                </td>
+                <td>{field.type}</td>
+                <td set:html={md(field.description)} />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <p class="no-fields">No fields besides <code>type</code>.</p>
+      )}
+    </section>
+  ))
+}
+
+<style>
+  .frame-type {
+    font-family: var(--sl-font-mono);
+    font-size: var(--sl-text-h4);
+  }
+  .optional {
+    color: var(--sl-color-gray-3);
+    font-size: var(--sl-text-xs);
+  }
+  .no-fields {
+    color: var(--sl-color-gray-3);
+  }
+  table {
+    font-size: var(--sl-text-sm);
+  }
+</style>

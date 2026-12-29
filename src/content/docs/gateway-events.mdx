@@ -1,0 +1,23 @@
+---
+title: Gateway events
+description: Every frame on a bot's gateway socket, generated from the server's API spec.
+tableOfContents:
+  maxHeadingLevel: 3
+---
+
+import GatewayFrames from '../../components/GatewayFrames.astro';
+
+Every frame is a JSON object with a `type`. This page is generated from the
+server's API spec, the same one behind the [API reference](/reference/). For
+how to connect and subscribe, see [the gateway guide](/guides/gateway/).
+
+Ignore a `type` you don't know rather than failing: new events can be added
+at any time.
+
+## Sent by the server
+
+<GatewayFrames schema="GatewayEvent" />
+
+## Sent by the bot
+
+<GatewayFrames schema="GatewayCommand" />

@@ -1,0 +1,306 @@
+/* hasht's look, from hasht.net, whose tokens mirror the app's dark theme.
+   The site is dark only, like hasht.net. Starlight's own styles sit in a
+   cascade layer, so these win without extra specificity. */
+
+/* Self-hosted variable fonts under the SIL Open Font License; see
+   public/fonts/OFL-*.txt. */
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(/fonts/manrope-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-weight: 400 500;
+  font-display: swap;
+  src: url(/fonts/jetbrains-mono-latin.woff2) format('woff2');
+}
+
+:root,
+:root[data-theme='light'],
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  /* hasht.net tokens */
+  --brand: #0a6fe0;
+  --brand-violet: #6d35e8;
+  --brand-gradient: linear-gradient(110deg, #0a6fe0 0%, #6d35e8 100%);
+  --brand-text: #5db4ff;
+  --brand-tint: rgba(10, 111, 224, 0.16);
+  --bg-rail: #0e0f11;
+  --bg-sidebar: #191a1e;
+  --bg-primary: #1c1d21;
+  --bg-messages: #141518;
+  --bg-input: #24262b;
+  --bg-hover: rgba(78, 80, 88, 0.42);
+  --border: rgba(255, 255, 255, 0.06);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-normal: #dbdee1;
+  --text-bright: #f2f3f5;
+  --text-muted: #a2a8b1;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+
+  /* Starlight, mapped onto them */
+  --sl-font: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --sl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --sl-color-white: var(--text-bright);
+  --sl-color-gray-1: #e8eaed;
+  --sl-color-gray-2: var(--text-normal);
+  --sl-color-gray-3: var(--text-muted);
+  --sl-color-gray-4: #6d717a;
+  --sl-color-gray-5: var(--bg-input);
+  --sl-color-gray-6: var(--bg-primary);
+  --sl-color-black: var(--bg-messages);
+
+  --sl-color-accent-low: var(--brand-tint);
+  --sl-color-accent: var(--brand);
+  --sl-color-accent-high: var(--brand-text);
+  --sl-color-text-accent: var(--brand-text);
+  --sl-color-text-invert: #fff;
+  --sl-color-bg-accent: var(--brand);
+
+  --sl-color-bg: var(--bg-messages);
+  --sl-color-bg-nav: rgba(14, 15, 17, 0.72);
+  --sl-color-bg-sidebar: transparent;
+  --sl-color-bg-inline-code: var(--bg-input);
+  --sl-color-hairline-light: var(--border-strong);
+  --sl-color-hairline: var(--border);
+  --sl-color-hairline-shade: var(--bg-rail);
+
+  /* hasht.net reads at 17–18px with a 1.6–1.7 line height. */
+  --sl-text-body: 1.0625rem;
+  --sl-text-body-sm: 0.9375rem;
+  --sl-text-code: 0.9rem;
+  --sl-text-code-sm: 0.84rem;
+  --sl-text-h1: clamp(2.3rem, 4.5vw, 3rem);
+  --sl-text-h2: clamp(1.6rem, 3vw, 2rem);
+  --sl-text-h3: 1.4rem;
+  --sl-text-h4: 1.15rem;
+  --sl-text-h5: 1.05rem;
+  --sl-line-height: 1.7;
+  --sl-line-height-headings: 1.15;
+
+  --sl-nav-height: 3.75rem;
+  --sl-content-width: 48rem;
+}
+
+body {
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--brand);
+  color: #fff;
+}
+
+/* hasht.net's blue and violet glow behind the page. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse 38% 24% at 12% 8%, rgba(38, 92, 172, 0.22), transparent 72%),
+    radial-gradient(ellipse 31% 29% at 88% 18%, rgba(133, 63, 158, 0.16), transparent 76%);
+}
+
+/* Nav: the translucent, blurred bar from hasht.net. */
+header.header {
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Sidebar */
+.sidebar-pane {
+  background: rgba(25, 26, 30, 0.6);
+  border-inline-end: 1px solid var(--border);
+}
+.sidebar-content {
+  --sl-text-sm: 0.95rem;
+}
+.sidebar-content a {
+  border-radius: var(--radius-sm);
+}
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover {
+  background: var(--brand-tint);
+  color: var(--text-bright);
+  font-weight: 700;
+}
+.sidebar-content .group-label .large,
+.sidebar-content summary .large {
+  font-weight: 800;
+  color: var(--text-bright);
+  letter-spacing: -0.01em;
+}
+
+/* Headings: heavy and tight, as on hasht.net. */
+.sl-markdown-content :is(h1, h2, h3, h4, h5),
+h1#_top,
+.content-panel h1 {
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text-bright);
+}
+.sl-markdown-content h4,
+.sl-markdown-content h5 {
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+.content-panel + .content-panel {
+  border-top-color: var(--border);
+}
+
+/* Body copy */
+.sl-markdown-content {
+  color: var(--text-normal);
+}
+.sl-markdown-content a {
+  color: var(--brand-text);
+  text-underline-offset: 3px;
+}
+.sl-markdown-content a:hover {
+  color: var(--text-bright);
+}
+.sl-markdown-content strong {
+  color: var(--text-bright);
+}
+.sl-markdown-content :not(pre) > code {
+  border-radius: var(--radius-sm);
+  padding: 0.1em 0.35em;
+  border: 1px solid var(--border);
+}
+
+/* Tables */
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+  font-size: 0.95rem;
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.sl-markdown-content :is(th, td) {
+  border-bottom: 1px solid var(--border);
+  padding: 0.6rem 0.9rem;
+}
+.sl-markdown-content tr:last-child td {
+  border-bottom: 0;
+}
+.sl-markdown-content th {
+  background: var(--bg-sidebar);
+  color: var(--text-bright);
+  font-weight: 700;
+}
+
+/* Code blocks: the app's raised surface. */
+.expressive-code {
+  --ec-brdRad: var(--radius-md);
+}
+
+/* Buttons: hasht.net's gradient primary and its ghost button. */
+.sl-link-button {
+  border-radius: var(--radius-md);
+  font-weight: 700;
+  font-size: 0.98rem;
+  padding: 0.8rem 1.4rem;
+  border: 1px solid transparent;
+}
+.sl-link-button.primary {
+  background: var(--brand-gradient);
+  color: #fff;
+}
+.sl-link-button.primary:hover {
+  filter: brightness(1.12);
+  color: #fff;
+}
+.sl-link-button.minimal {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  color: var(--text-normal);
+}
+.sl-link-button.minimal:hover {
+  border-color: var(--brand-text);
+  color: var(--text-bright);
+}
+
+/* Home page hero, centered like hasht.net's. No image, so one column. */
+.hero {
+  padding-block: 4rem 2.5rem;
+  grid-template-columns: 100% !important;
+}
+.hero > .sl-flex {
+  align-items: center;
+  text-align: center;
+  margin-inline: auto;
+}
+.hero h1 {
+  font-size: clamp(2.3rem, 6vw, 4rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+.hero .accent {
+  background: linear-gradient(110deg, #3fa2ff, #9a6bff);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.hero .tagline {
+  color: var(--text-muted);
+  font-size: 1.12rem;
+  max-width: 40rem;
+  margin-inline: auto;
+}
+.hero .actions {
+  justify-content: center;
+}
+
+/* Cards: hasht.net's panels. */
+.card {
+  background: var(--bg-sidebar);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+}
+.card .title {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text-bright);
+}
+.card .icon {
+  color: var(--brand-text);
+  background: var(--brand-tint);
+  border: 0;
+  border-radius: var(--radius-md);
+}
+.card .body {
+  color: var(--text-muted);
+}
+
+/* Nav: no divider before the (removed) theme picker. */
+.social-icons::after {
+  display: none;
+}
+
+/* Search box: the app's input. */
+site-search button[data-open-modal] {
+  background: var(--bg-input);
+  border-color: var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+/* Asides */
+.starlight-aside {
+  border-radius: var(--radius-md);
+}
