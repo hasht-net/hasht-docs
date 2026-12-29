@@ -5,12 +5,12 @@ sidebar:
   order: 3
 ---
 
-Each bot has request budgets. They refill continuously, so a bot that stays
-under them never waits.
+Budgets belong to the bot account and refill continuously. Rotating the bot's
+token does not reset its budgets.
 
 | Budget | Burst | Refills | Counts |
 | --- | --- | --- | --- |
-| Global | 50 | 50 a second | Every request from the bot. |
+| Global | 50 | 50 a second | Authenticated HTTP requests and gateway connection attempts. |
 | Send | 5 | 1 a second | Messages sent to one channel. Thread and Forum replies count against their channel. |
 | Reactions | 4 | 4 a second | Adding and removing reactions, across all channels. |
 | Follow-ups | 5 | 1 a second | Edits after answering an [interaction](/guides/components/#editing-later). |
@@ -20,7 +20,7 @@ channel applies to bots too.
 
 ## Headers
 
-Responses from limited routes report the budget:
+Responses that report a bot budget use these headers:
 
 | Header | Value |
 | --- | --- |
@@ -54,8 +54,11 @@ A route's own limit answers with a normal [error](/guides/http-api/#errors)
 instead, whose `code` names it, such as `slow_mode`. When it knows the wait,
 it's in `params.retry_after_seconds` and `Retry-After`.
 
-A client that keeps failing to authenticate is limited by address, with a
-plain-text body. Fix the token rather than retrying.
+A client that keeps failing to authenticate can hit a separate limit by IP
+address. For REST bot tokens, this can return the `rate_limited` JSON above
+with `global: false` and no `X-RateLimit-Bucket`. Other authentication limits
+may return plain text. Check the token before retrying, and respect `Retry-After`
+if it is present.
 
 Every operation in the [reference](/reference/) lists what its `429` can
 look like.
