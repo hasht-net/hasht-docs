@@ -5,17 +5,14 @@ sidebar:
   order: 1
 ---
 
-A bot is an account your program runs. It joins servers as a member, and
-its roles there decide what it can see and do, just like for a person. Your
-program signs in as the bot with a token, makes requests to the
-[HTTP API](/guides/http-api/), and hears what happens through the
-[gateway](/guides/gateway/).
+A bot is an account your app controls. It joins servers as a member, and
+its roles there decide what it can see and do.
 
 Every hasht instance, the deployment people sign in to, runs its own copy of
 the API. Your bot lives on the instance where you created it:
-`https://chat.hasht.net` for hasht's hosted service, or your own address if
+`https://chat.hasht.net` for hasht's hosted chat, or your own address if
 you host hasht yourself. The examples here use `https://chat.hasht.net`.
-Servers, in these docs, are the communities on an instance that a bot
+Servers, in these docs, are the communities hosted an instance that a bot
 joins.
 
 ## Create a bot
@@ -26,9 +23,7 @@ joins.
 3. Decide whether it's **public**. Anyone who manages a server can add a
    public bot with its link; only you can add a private one.
 
-Each account can own a limited number of bots, shown in **Settings → Bots**.
-The instance's admins can turn bots off for everyone, or disable a single
-bot; either way its token stops working until they turn it back on.
+An instance's admins can control if bots accounts are enabled.
 
 ## Get its token
 
@@ -37,8 +32,8 @@ passkey. The token starts with `cbot_` and is shown once, so copy it
 somewhere safe.
 
 The token is the bot's only credential: anyone who has it can act as the bot.
-Keep it out of source control and logs. If it leaks, choose **Reset token**.
-The old token stops working straight away and every socket using it closes.
+Keep it out of source control and logs. You can reset your token, choose **Reset token** in **Settings → Bots**.
+The old token stops working immediately and every socket using it closes.
 
 Check the token works:
 
@@ -63,18 +58,24 @@ This bot answers `!ping` with `pong` in any channel it can read. It needs
 Node.js 22 or later, which has `fetch` and `WebSocket` built in.
 
 ```js title="ping.mjs"
-const SERVER = 'https://chat.hasht.net';
+const SERVER = "https://chat.hasht.net";
 const TOKEN = process.env.HASHT_BOT_TOKEN;
 
 function api(path, body) {
   return fetch(SERVER + path, {
-    method: body ? 'POST' : 'GET',
-    headers: { Authorization: `Bearer ${TOKEN}`, 'Content-Type': 'application/json' },
+    method: body ? "POST" : "GET",
+    headers: {
+      Authorization: `Bearer ${TOKEN}`,
+      "Content-Type": "application/json",
+    },
     body: body && JSON.stringify(body),
   });
 }
 
-const socket = new WebSocket(SERVER.replace(/^http/, 'ws') + '/api/ws', ['chat.auth', TOKEN]);
+const socket = new WebSocket(SERVER.replace(/^http/, "ws") + "/api/ws", [
+  "chat.auth",
+  TOKEN,
+]);
 const send = (frame) => socket.send(JSON.stringify(frame));
 let me;
 let heartbeat;
@@ -82,21 +83,25 @@ let heartbeat;
 socket.onmessage = async ({ data }) => {
   const frame = JSON.parse(data);
   switch (frame.type) {
-    case 'hello':
-      heartbeat = setInterval(() => send({ type: 'heartbeat' }), frame.heartbeat_interval_ms);
+    case "hello":
+      heartbeat = setInterval(
+        () => send({ type: "heartbeat" }),
+        frame.heartbeat_interval_ms,
+      );
       break;
-    case 'ready':
+    case "ready":
       me = frame.user.id;
-      for (const server of frame.servers) send({ type: 'subscribe_server', server_id: server.id });
+      for (const server of frame.servers)
+        send({ type: "subscribe_server", server_id: server.id });
       break;
-    case 'server_joined':
-      send({ type: 'subscribe_server', server_id: frame.server_id });
+    case "server_joined":
+      send({ type: "subscribe_server", server_id: frame.server_id });
       break;
-    case 'message_created': {
+    case "message_created": {
       const { message } = frame;
-      if (message.author_id !== me && message.body.trim() === '!ping') {
+      if (message.author_id !== me && message.body.trim() === "!ping") {
         await api(`/api/channels/${message.channel_id}/messages`, {
-          body: 'pong',
+          body: "pong",
           reply_to_id: message.id,
           client_id: crypto.randomUUID(),
         });
@@ -108,7 +113,7 @@ socket.onmessage = async ({ data }) => {
 
 socket.onclose = (event) => {
   clearInterval(heartbeat);
-  console.log('gateway closed', event.code, event.reason);
+  console.log("gateway closed", event.code, event.reason);
 };
 ```
 
@@ -128,5 +133,4 @@ particular, a bot:
   channels;
 - can't edit, close or change the icon of someone else's message or post,
   though it can delete one when its roles grant **Manage Messages**;
-- has no password, email, passkey or personal settings, and can't use the
-  routes people use to manage their account.
+- has no password, email, passkey or personal settings, and can't manage its account.
